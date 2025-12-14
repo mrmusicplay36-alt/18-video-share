@@ -1,0 +1,100 @@
+--- admin.html ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel - Video Blog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff}
+header{background:#000;padding:15px;text-align:center;font-size:20px}
+.container{max-width:600px;margin:auto;padding:15px}
+input,select,textarea{width:100%;padding:10px;border-radius:6px;border:none;margin:8px 0}
+.btn{background:#ff2d55;border:none;color:#fff;padding:10px;border-radius:6px;width:100%;margin:5px 0}
+.card{background:#1a1a1a;border-radius:10px;padding:15px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<header>🔥 Admin Panel</header>
+<div class="container">
+<div class="card">
+<h2>Add / Edit Video</h2>
+<input id="vTitle" placeholder="Video Title">
+<select id="vCategory">
+<option value="Hot">Hot</option>
+<option value="New">New</option>
+<option value="Trending">Trending</option>
+</select>
+<input id="vLink" placeholder="Doodstream Embed Link">
+<input id="vInlineAd" placeholder="Inline Ad Code">
+<button class="btn" onclick="addVideo()">Publish Video</button>
+</div>
+<div class="card">
+<h2>Ads Settings</h2>
+<textarea id="topAds" placeholder="Top Ads Code"></textarea>
+<textarea id="bottomAds" placeholder="Bottom Ads Code"></textarea>
+<textarea id="popupAds" placeholder="Popup Ads Link"></textarea>
+<textarea id="bannerAds" placeholder="Banner Ads Code"></textarea>
+<textarea id="socialAds" placeholder="Social Bar Ads Code"></textarea>
+<textarea id="negativeAds" placeholder="Negative Ads Code"></textarea>
+<button class="btn" onclick="saveAds()">Save Ads</button>
+</div>
+<div class="card">
+<h2>Video List</h2>
+<div id="videoList"></div>
+</div>
+</div>
+<script>
+function loadAdmin(){
+ let videos=JSON.parse(localStorage.getItem('videos')||'[]');
+ let html='';
+ videos.forEach((v,i)=>{
+  html+=`<div style='margin-bottom:10px;background:#222;padding:10px;border-radius:6px'>
+  <b>${v.title}</b> (${v.category})<br>
+  <button onclick='editVideo(${i})'>Edit</button>
+  <button onclick='deleteVideo(${i})'>Delete</button>
+  </div>`;
+ });
+ videoList.innerHTML=html;
+}
+function addVideo(){
+ let videos=JSON.parse(localStorage.getItem('videos')||'[]');
+ let video={title:vTitle.value,category:vCategory.value,link:vLink.value,inlineAd:vInlineAd.value};
+ videos.push(video);
+ localStorage.setItem('videos',JSON.stringify(videos));
+ vTitle.value=vLink.value=vInlineAd.value='';
+ loadAdmin();
+ alert('Video Added');
+}
+function editVideo(i){
+ let videos=JSON.parse(localStorage.getItem('videos')||'[]');
+ let v=videos[i];
+ let t=prompt('Edit Title',v.title);
+ if(t){v.title=t;}
+ let c=prompt('Edit Category',v.category);
+ if(c){v.category=c;}
+ let l=prompt('Edit Link',v.link);
+ if(l){v.link=l;}
+ let a=prompt('Edit Inline Ad Code',v.inlineAd);
+ if(a){v.inlineAd=a;}
+ videos[i]=v;
+ localStorage.setItem('videos',JSON.stringify(videos));
+ loadAdmin();
+}
+function deleteVideo(i){
+ if(confirm('Delete this video?')){
+  let videos=JSON.parse(localStorage.getItem('videos')||'[]');
+  videos.splice(i,1);
+  localStorage.setItem('videos',JSON.stringify(videos));
+  loadAdmin();
+ }
+}
+function saveAds(){
+ let ads={top:topAds.value,bottom:bottomAds.value,popup:popupAds.value,banner:bannerAds.value,social:socialAds.value,negative:negativeAds.value};
+ localStorage.setItem('ads',JSON.stringify(ads));
+ alert('Ads Saved');
+}
+loadAdmin();
+</script>
+</body>
+</html>
